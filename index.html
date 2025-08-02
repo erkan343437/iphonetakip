@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Secure Connection</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .terminal {
+            white-space: pre-wrap;
+            line-height: 1.5;
+            font-size: 18px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #0f0;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        
+        .destruct {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: none;
+            z-index: 3;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            color: #f00;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-shadow: 0 0 10px #f00;
+        }
+        
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #0f0;
+            box-shadow: 0 0 10px #0f0;
+            z-index: 1;
+            animation: scan 4s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+        
+        .download-bar {
+            width: 0%;
+            height: 5px;
+            background: #0f0;
+            margin: 20px auto;
+            box-shadow: 0 0 10px #0f0;
+            transition: width 1s;
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-line"></div>
+    <div class="terminal" id="term">> Sistem başlatılıyor<span class="cursor"></span></div>
+    <div class="destruct" id="destruct">SİSTEM 7/24 TAKİBE ALINDI</div>
+    <div class="download-bar" id="bar"></div>
+    
+    <audio id="sound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-sci-fi-alarm-990.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const messages = [
+            "> Bağlantı kuruluyor...",
+            "> Bağlantı kuruldu. Sistem taranıyor...",
+            "> Güvenlik duvarı aşıldı!",
+            "> Kritik dosyalara erişim sağlandı...",
+            "> SİSTEM ELE GEÇİRİLDİ!",
+            "> Tüm veriler kopyalanıyor...",
+            "> İz bırakmadan çıkılıyor...",
+            "> İşlem tamamlandı. Sistem kapatılıyor..."
+        ];
+        
+        const term = document.getElementById('term');
+        const destruct = document.getElementById('destruct');
+        const bar = document.getElementById('bar');
+        const sound = document.getElementById('sound');
+        let messageIndex = 0;
+        
+        function typeWriter(text, index, callback) {
+            if (index < text.length) {
+                term.innerHTML = text.substring(0, index + 1) + '<span class="cursor"></span>';
+                setTimeout(() => typeWriter(text, index + 1, callback), 50);
+            } else {
+                setTimeout(callback, 2000);
+            }
+        }
+        
+        function showDownloadEffect() {
+            bar.style.width = "100%";
+            setTimeout(() => {
+                bar.style.width = "0%";
+            }, 1000);
+        }
+        
+        function showDestruction() {
+            destruct.style.display = 'flex';
+            sound.play();
+            setTimeout(() => {
+                window.close();
+            }, 3000);
+        }
+        
+        function startSequence() {
+            if (messageIndex < messages.length) {
+                typeWriter(messages[messageIndex], 0, () => {
+                    messageIndex++;
+                    
+                    // Her mesajdan sonra download efekti (ilk 2 hariç)
+                    if(messageIndex > 1) showDownloadEffect();
+                    
+                    // Son mesajda imha efekti
+                    if(messageIndex === messages.length) {
+                        showDestruction();
+                    } else {
+                        startSequence();
+                    }
+                });
+            }
+        }
+        
+        // Sayfa yüklendiğinde başla
+        setTimeout(startSequence, 1000);
+        
+        // Sayfayı kapatmaya çalış (eğer izin verilirse)
+        window.onbeforeunload = function() {
+            return "Sistem kapatılıyor...";
+        }
+    </script>
+</body>
+</html>
